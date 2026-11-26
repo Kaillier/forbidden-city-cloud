@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宫城立体总览</title>
+<link rel="stylesheet" href="viewer.css">
+<main aria-label="北京故宫三维总览">
+  <canvas id="view" tabindex="0" aria-label="三维宫城，拖动旋转，滚轮或双指缩放。键盘左右方向键旋转，上下方向键缩放，Home 恢复全景。"></canvas>
+  <div id="markers" aria-label="可参观的宫殿">
+    <button class="marker" data-id="taihe" hidden><span>太和殿</span></button>
+    <button class="marker" data-id="qianqing" hidden><span>乾清宫</span></button>
+  </div>
+  <div id="controls" role="group" aria-label="视角控制" hidden>
+    <button id="minus" title="缩小" aria-label="缩小">−</button>
+    <button id="plus" title="放大" aria-label="放大">＋</button>
+    <button id="reset" title="恢复全景" aria-label="恢复全景"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8.8 4.5H4.5v4.3m10.7-4.3h4.3v4.3m0 6.4v4.3h-4.3m-6.4 0H4.5v-4.3"/></svg></button>
+  </div>
+  <a id="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">旁院轮廓 © OpenStreetMap contributors</a>
+  <p id="status" role="status">正在展开宫城模型…</p>
+  <dialog id="local-info">
+    <h2 id="local-name"></h2><p id="local-description"></p>
+    <a id="local-open" href="../index.html">打开故宫导览</a>
+    <button id="close-info">返回总览</button>
+  </dialog>
+</main>
+<script defer src="atlas.js"></script>
+<script>
+setTimeout(function () {
+  if (document.body.dataset.ready) return;
+  var status = document.getElementById('status');
+  status.textContent = '视图仍在加载。';
+  var retry = document.createElement('button');
+  retry.textContent = '重新加载';
+  retry.onclick = function () { location.reload(); };
+  status.appendChild(retry);
+}, 10000);
+</script>
+</html>

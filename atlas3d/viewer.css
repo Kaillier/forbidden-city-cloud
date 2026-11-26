@@ -1,0 +1,30 @@
+:root{color-scheme:light;color:#3f3329;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#eae2d1}
+*{box-sizing:border-box}
+html,body,main{height:100%;width:100%;margin:0;overflow:hidden}
+main{position:relative;background:radial-gradient(ellipse at 50% 43%,#fbf7ea 0%,#ede7d8 65%,#dfd6c1 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-4px;touch-action:none}
+#view{cursor:grab}
+#view:active{cursor:grabbing}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #963e30;outline-offset:3px}
+.marker{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0 4px 19px;min-width:62px;height:46px;line-height:1;text-align:center}
+.marker span{display:inline-block;padding:6px 10px 7px;border:1px solid #aa9772;background:#fffbef;box-shadow:0 2px 8px #392e2820;font:600 13px/1.05 SimSun,"Songti SC",serif;letter-spacing:1px;white-space:nowrap}
+.marker::before,.marker::after{content:"";position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.marker::before{top:26px;height:16px;border-left:1px solid #844b34}
+.marker::after{bottom:0;width:6px;height:6px;border-radius:50%;background:#873c2c;border:1px solid #ffe7b0}
+.marker:hover span,.marker:focus-visible span{color:#fff8e8;background:#7b3428;border-color:#7b3428}
+#controls{position:absolute;right:14px;bottom:14px;display:flex;gap:0;border:1px solid #b3a78c;box-shadow:0 2px 9px #34271c14;background:#fffbeded}
+#controls button{background:transparent;border:0;padding:0;display:grid;place-items:center;width:42px;height:42px;font-size:21px}
+#controls button+button{border-left:1px solid #d7ccb4}
+#controls button:hover{background:#f0e3c9}
+#controls svg{width:20px;height:20px}
+#map-credit{position:absolute;bottom:7px;left:8px;color:#514d40;background:#f6f1e5d9;text-decoration:none;padding:3px;font:10px/1.25 Arial,"Microsoft YaHei",sans-serif}
+#map-credit:hover{text-decoration:underline}
+#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#f8f2e6;margin:0;padding:12px 18px;border:1px solid #ccbfaa;font-size:14px;white-space:nowrap}
+#status button,#local-info button{border:1px solid #b2a18d;background:#f7efdc;padding:6px 10px}
+#status button{margin-left:8px}
+#local-info{width:min(86vw,320px);border:1px solid #c6b696;background:#fbf5e9;color:#543a2a;padding:24px}
+#local-info::backdrop{background:#30211455}
+#local-info h2{margin:0;font:600 25px SimSun,serif}#local-info p{line-height:1.7}#local-info a{color:#813d28;margin-right:12px}
+@media(max-width:580px){#controls{right:8px;bottom:8px}#controls button{width:44px;height:44px}.marker span{font-size:12px}}
