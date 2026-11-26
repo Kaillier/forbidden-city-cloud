@@ -23,6 +23,7 @@
     <nav class="navigation" aria-label="主导航">
       <a href="#overview" data-nav="overview" aria-current="page">宫城总览</a>
       <a href="#palaces" data-nav="palaces">宫殿导览</a>
+      <a href="atlas3d/index.html">三维展厅</a>
       <a href="#collection" data-nav="collection">文物图录</a>
     </nav>
     <div class="mast-tools">
@@ -47,7 +48,7 @@
             <h1 id="hero-title"><span>漫游</span><span>紫禁城</span></h1>
             <p class="hero-english" lang="en">A Walk Through the Forbidden City</p>
             <p class="hero-summary">循北京故宫中轴线，走进明清宫殿，<br>近看宝座、藻井与匾额。</p>
-            <button class="primary" data-palace="taihe"><span data-icon="compass"></span>开启游览</button>
+            <a class="primary" id="walk-open" href="atlas3d/index.html?mode=walk"><span data-icon="compass"></span>步行漫游</a>
           </div>
         </div>
         <span class="map-north" aria-hidden="true">
@@ -56,7 +57,7 @@
         </span>
         <div class="map-tools">
           <span class="map-hint"><span class="mini-pin"></span>点选图中宫殿</span>
-          <button id="atlas-open"><span data-icon="box"></span>三维鸟瞰</button>
+          <a id="atlas-open" href="atlas3d/index.html"><span data-icon="box"></span>三维鸟瞰</a>
         </div>
       </section>
       <section class="palace-section section-wrap" id="palaces" aria-labelledby="palaces-title">
@@ -78,7 +79,6 @@
   </main>
   <footer><span>宫城漫游 <i>·</i> 文化遗产课程展示</span><button id="credits-open">资料与鸣谢</button></footer>
   <dialog class="content-dialog" id="content-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><button class="dialog-close" aria-label="关闭"><span data-icon="x"></span></button></dialog>
-  <dialog class="atlas-dialog" id="atlas-dialog" aria-labelledby="atlas-title"><header><div><span data-icon="box"></span><h2 id="atlas-title">三维鸟瞰</h2></div><button id="atlas-close"><span data-icon="x"></span>返回总览</button></header><div class="atlas-canvas" id="atlas-canvas"></div></dialog>
   <noscript><p class="section-wrap">请启用 JavaScript 来点选宫殿和打开实景导览。</p></noscript>
 </body>
 </html>

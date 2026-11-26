@@ -1,9 +1,10 @@
 (() => {
   "use strict";
 
+  const siteRoot = new URL(".", document.currentScript.src);
+  const assetURL = path => new URL(path, siteRoot).href;
   const storageKey = "palace-atlas-discoveries";
   let fallbackDiscoveries = [];
-  let memoryOnly = false;
   let active = null;
   const icons = {
     back: '<path d="m10 5-7 7 7 7M3 12h18"/>',
@@ -44,27 +45,52 @@
   }
 
   function discoveries() {
-    if (memoryOnly) return fallbackDiscoveries;
     try {
       const data = JSON.parse(localStorage.getItem(storageKey) || "[]");
-      return Array.isArray(data) ? data : [];
+      return [...new Set([...(Array.isArray(data) ? data : []), ...fallbackDiscoveries])];
     } catch {
       return fallbackDiscoveries;
     }
   }
 
+  function saveDiscoveries(entries) {
+    fallbackDiscoveries = entries;
+    try { localStorage.setItem(storageKey, JSON.stringify(entries)); } catch { /* Keep the in-page copy. */ }
+  }
+
   function recordDiscovery(artifactId) {
     const entries = discoveries();
     if (entries.includes(artifactId)) return;
-    fallbackDiscoveries = [...entries, artifactId];
-    try { localStorage.setItem(storageKey, JSON.stringify(fallbackDiscoveries)); } catch { memoryOnly = true; }
+    saveDiscoveries([...entries, artifactId]);
     window.dispatchEvent(new CustomEvent("palace:progress", { detail: { artifactId, discoveries: fallbackDiscoveries } }));
+  }
+
+  // Some browsers give each file its own storage. Preserve discoveries when
+  // following a link between the two HTML files in an offline copy.
+  if (location.protocol === "file:") {
+    const pages = new Set(["index.html", "atlas3d/index.html"].map(path => new URL(path, siteRoot).pathname));
+    const artifactIds = new Set(Object.values(window.PALACES || {}).flatMap(palace => (palace.artifacts || []).map(item => item.id)));
+    const incoming = (new URL(location.href).searchParams.get("found") || "").split(",").filter(id => artifactIds.has(id));
+    if (incoming.length) saveDiscoveries([...new Set([...discoveries(), ...incoming])]);
+    const refreshLinks = () => {
+      const found = discoveries().filter(id => artifactIds.has(id)).join(",");
+      if (!found) return;
+      for (const link of document.links) {
+        const target = new URL(link.href);
+        if (target.protocol !== "file:" || target.pathname === location.pathname || !pages.has(target.pathname)) continue;
+        target.searchParams.set("found", found);
+        link.href = target.href;
+      }
+    };
+    refreshLinks();
+    window.addEventListener("pageshow", refreshLinks);
+    window.addEventListener("palace:progress", refreshLinks);
   }
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const percent = value => clamp(Number.isFinite(Number(value)) ? Number(value) : 50, 0, 100);
 
-  function startPalaceExplore(id, opener = document.activeElement) {
+  function startPalaceExplore(id, opener = document.activeElement, { backLabel = "返回建筑总览", onClose } = {}) {
     const palace = window.PALACES?.[id];
     if (!palace) return false;
     if (active) active.close(false);
@@ -84,10 +110,10 @@
     const head = node("header", "pxr-head");
     const brand = node("div", "pxr-brand");
     const seal = node("img", "pxr-seal");
-    seal.src = "assets/seal.svg";
+    seal.src = assetURL("assets/seal.svg");
     seal.alt = "";
     brand.append(seal, node("span", "", "宫城漫游"));
-    const back = button("pxr-back", "返回建筑总览", "back", true);
+    const back = button("pxr-back", backLabel, "back", true);
     head.append(brand, node("span", "pxr-breadcrumb", "殿内实景"), back);
 
     const body = node("div", "pxr-body");
@@ -253,7 +279,7 @@
       if (item.en) detailContent.append(node("p", "pxr-detail-en", item.en));
       if (item.image) {
         const image = node("img", "pxr-object-photo");
-        image.src = item.image;
+        image.src = assetURL(item.image);
         image.alt = item.name;
         listen(image, "error", () => image.hidden = true);
         detailContent.append(image);
@@ -392,6 +418,7 @@
       document.documentElement.classList.remove("pxr-open");
       active = null;
       if (restore && opener?.isConnected) opener.focus({ preventScroll: true });
+      onClose?.();
     }
     active = { close: closeRoom };
     document.documentElement.classList.add("pxr-open");
@@ -402,10 +429,11 @@
       status.textContent = "实景图暂时无法载入，可从下方文物目录继续探索。";
       tools.hidden = true;
     });
-    photo.src = palace.room;
+    photo.src = assetURL(palace.room);
     return true;
   }
 
   window.startPalaceExplore = startPalaceExplore;
   window.closePalaceExplore = () => active?.close();
+  window.getPalaceDiscoveries = discoveries;
 })();

@@ -20,19 +20,11 @@
   $$('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
   const palaces = window.PALACES || {};
   const dialog = $('#content-dialog');
-  const atlas = $('#atlas-dialog');
   const body = $('#dialog-content');
   const cards = $('#palace-cards');
   let filter = 'all';
   let activeOpener;
-  let lastKnown = [];
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  function discoveries() {
-    try {
-      const stored = JSON.parse(localStorage.getItem('palace-atlas-discoveries') || '[]');
-      return [...new Set([...(Array.isArray(stored) ? stored : []), ...lastKnown])];
-    } catch { return lastKnown; }
-  }
   function showDialog(markup, opener) {
     if (!dialog.open) activeOpener = opener || document.activeElement;
     body.innerHTML = markup;
@@ -41,6 +33,8 @@
     $('.dialog-close', dialog).focus({preventScroll:true});
   }
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    if (Object.hasOwn(palaces, location.hash.slice(1))) clearDeepLink();
     if (!document.querySelector('dialog.pxr[open]') && activeOpener?.isConnected) activeOpener.focus({preventScroll:true});
   });
   $('.dialog-close', dialog).onclick = () => dialog.close();
@@ -78,7 +72,7 @@
   });
   function renderCollection() {
     const grid = $('#relic-grid');
-    const done = discoveries();
+    const done = window.getPalaceDiscoveries();
     grid.replaceChildren();
     const all = Object.entries(palaces).flatMap(([id,p]) => p.artifacts.map(item => ({id,p,item})));
     $('#discovery-count').textContent = '殿内已发现 '+all.filter(entry => done.includes(entry.item.id)).length+' / '+all.length+' 处';
@@ -97,6 +91,8 @@
   });
   function route() {
     const path = location.hash.slice(1);
+    if (dialog.open) dialog.close();
+    window.closePalaceExplore();
     const current = ['palaces','collection'].includes(path) ? path : 'overview';
     $('#overview-view').hidden = current === 'collection';
     $('#collection').hidden = current !== 'collection';
@@ -104,41 +100,33 @@
     if (current === 'collection') renderCollection();
     if (current === 'palaces') requestAnimationFrame(() => $('#palaces').scrollIntoView({block:'start'}));
     else if (document.documentElement.scrollTop) window.scrollTo({top:0,behavior:'instant'});
+    const room = path.startsWith('room-');
+    const id = room ? path.slice(5) : path;
+    if (Object.hasOwn(palaces, id)) {
+      const opener = $('.map-pin[data-palace="' + id + '"]');
+      if (room) window.startPalaceExplore(id, opener, {
+        onClose: () => { if (location.hash === '#' + path) clearDeepLink(); }
+      });
+      else showPalace(id, opener);
+    }
+  }
+  function clearDeepLink() {
+    history.replaceState(history.state, '', '#overview');
   }
   window.addEventListener('hashchange',route);
-  window.addEventListener('palace:progress',event => {
-    if (Array.isArray(event.detail?.discoveries)) lastKnown = event.detail.discoveries;
+  function refreshCollection() {
     if (!$('#collection').hidden) renderCollection();
-  });
-  window.addEventListener('storage',() => { if (!$('#collection').hidden) renderCollection(); });
+  }
+  window.addEventListener('palace:progress', refreshCollection);
+  window.addEventListener('storage', refreshCollection);
+  window.addEventListener('pageshow', refreshCollection);
   route();
   function showCredits(opener) {
-    showDialog('<article class="credits"><div class="zone">关于导览</div><h2 id="dialog-title">资料与鸣谢</h2><p>这是一份为《文化遗产》课程制作的故宫数字导览。首页鸟瞰插画由 AI 辅助绘制，用于选点。三维场景为建筑示意，宫殿室内与文物详情使用实拍照片。</p><h3>建筑与陈设资料</h3><p>两座宫殿的介绍和陈设讲解参考故宫博物院公开资料。<a target="_blank" rel="noopener" href="https://www.dpm.org.cn/explore/building/236465.html">太和殿</a> · <a target="_blank" rel="noopener" href="https://www.dpm.org.cn/explore/building/236472.html">乾清宫</a></p><h3>摄影与授权</h3><p>摄影者、原图链接、许可及裁剪说明列于<a href="assets/photos/credits.html" target="_blank" rel="noopener">逐图来源表</a>。</p><h3>三维鸟瞰</h3><p>宫城布局与屋顶几何改编自 <a href="https://github.com/zghstart/digital-forbidden-city" target="_blank" rel="noopener">zghstart / digital-forbidden-city</a>，采用 MIT 许可证。外围建筑使用 © OpenStreetMap contributors 的轮廓数据。<a href="atlas3d/CREDITS.md" target="_blank" rel="noopener">模型来源与许可</a></p><p>标题字体采用思源宋体系列 Noto Serif SC。<a href="assets/FONT-LICENSE.txt" target="_blank" rel="noopener">字体许可</a></p></article>',opener);
+    showDialog('<article class="credits"><div class="zone">关于导览</div><h2 id="dialog-title">资料与鸣谢</h2><p>这是一份为《文化遗产》课程制作的故宫数字导览。首页鸟瞰插画由 AI 辅助绘制，用于选点。三维场景为建筑示意，宫殿室内与文物详情使用实拍照片。</p><h3>建筑与陈设资料</h3><p>两座宫殿的介绍和陈设讲解参考故宫博物院公开资料。<a target="_blank" rel="noopener" href="https://www.dpm.org.cn/explore/building/236465.html">太和殿</a> · <a target="_blank" rel="noopener" href="https://www.dpm.org.cn/explore/building/236472.html">乾清宫</a></p><h3>摄影与授权</h3><p>摄影者、原图链接、许可及裁剪说明列于<a href="assets/photos/credits.html" target="_blank" rel="noopener">逐图来源表</a>。</p><h3>三维宫城</h3><p>宫城布局与屋顶几何改编自 <a href="https://github.com/zghstart/digital-forbidden-city" target="_blank" rel="noopener">zghstart / digital-forbidden-city</a>，采用 MIT 许可证。宫院、道路和水系采用 © OpenStreetMap contributors 的轮廓数据，主要殿顶、城门与园亭参考 watsonbkeel / forbidden-city-3d。<a href="atlas3d/CREDITS.md" target="_blank" rel="noopener">模型来源与许可</a></p><p>标题字体采用思源宋体系列 Noto Serif SC。<a href="assets/FONT-LICENSE.txt" target="_blank" rel="noopener">字体许可</a></p></article>',opener);
   }
   $('#credits-open').onclick = event => showCredits(event.currentTarget);
   $('#about-open').onclick = event => showCredits(event.currentTarget);
   $('#find-censer').onclick = event => window.startPalaceExplore('taihe',event.currentTarget);
-  let frame;
-  $('#atlas-open').onclick = () => {
-    atlas.showModal();
-    frame = document.createElement('iframe');
-    frame.title = '可旋转缩放的紫禁城三维简模';
-    frame.src = 'atlas3d/index.html';
-    $('#atlas-canvas').replaceChildren(frame);
-  };
-  $('#atlas-close').onclick = () => atlas.close();
-  atlas.addEventListener('close',() => {
-    $('#atlas-canvas').replaceChildren();
-    frame = undefined;
-    if (!dialog.open) $('#atlas-open').focus({preventScroll:true});
-  });
-  window.addEventListener('message',event => {
-    if (!atlas.open || !frame || event.source !== frame.contentWindow || (location.protocol !== 'file:' && event.origin !== location.origin)) return;
-    if (event.data?.type === 'palace:select' && Object.hasOwn(palaces,event.data.id)) {
-      atlas.close();
-      showPalace(event.data.id,$('#atlas-open'));
-    } else if (event.data?.type === 'palace:close') atlas.close();
-  });
   let context, timer, master;
   const sound = $('#sound-toggle');
   const notes = [196, 246.94, 293.66, 329.63, 392, 329.63, 293.66, 246.94];

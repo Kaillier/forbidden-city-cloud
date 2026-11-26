@@ -202,7 +202,7 @@ export const PAVILIONS: PavilionDef[] = [
 export const GATE = {
   wumen: { x: 0, z: 418, width: 96, depth: 38, height: 12.6 },
   shenwumen: { x: 0, z: -452, width: 66, depth: 28, height: 11.8 },
-  taihemen: { x: 0, z: 205, width: 46, depth: 20, platform: 2.2 },
+  taihemen: { x: 0, z: 282, width: 46, depth: 20, platform: 2.2 },
   qianqingmen: { x: 0, z: -168, width: 34, depth: 15, platform: 1.4 },
   kunningmen: { x: 0, z: -376, width: 24, depth: 10, platform: 0.8 },
 };
@@ -215,7 +215,7 @@ export const TERRACE = {
   rearStair: { minX: -9, maxX: 9, lowZ: -106, highZ: -84, lowY: 0, highY: 7.8 },
 };
 
-export const TAIHEMEN_PLATFORM = { minX: -28, maxX: 28, minZ: 191, maxZ: 219, height: 2.2 };
+export const TAIHEMEN_PLATFORM = { minX: -28, maxX: 28, minZ: GATE.taihemen.z-14, maxZ: GATE.taihemen.z+14, height: 2.2 };
 export const QIANQINGMEN_PLATFORM = { minX: -19, maxX: 19, minZ: -176, maxZ: -160, height: 1.4 };
 
 export const REAR_PLATFORMS = {
