@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#202c26">
+  <meta name="description" content="环绕紫禁城建筑沙盘，沿中轴选看宫门、殿宇与御花园。">
+  <title>三维展厅 · 宫城漫游</title>
+  <link rel="icon" href="../assets/seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="../explore.css">
+  <script defer src="../palace-data.js"></script>
+  <script defer src="../explore.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body data-mode="orbit">
+<a href="#view" class="gallery-skip">跳至三维模型</a>
+<header class="gallery-head">
+  <a href="../index.html" class="gallery-brand" aria-label="宫城漫游首页">
+    <img src="../assets/seal.svg" alt="" width="37" height="42"><span><strong>宫城漫游</strong><small lang="en">THE PALACE ATLAS</small></span>
+  </a>
+  <nav aria-label="主导航">
+    <a href="../index.html#overview">宫城总览</a><a href="../index.html#palaces">宫殿导览</a><a href="index.html" aria-current="page">三维展厅</a><a href="../index.html#collection">文物图录</a>
+  </nav>
+  <button id="fullscreen" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#frame-icon"/></svg><span>全屏展示</span></button>
+</header>
+<main class="exhibition" aria-label="北京故宫三维展厅">
+  <aside class="exhibit-rail" aria-label="展品信息与导航">
+    <div class="entry-title">
+      <p class="entry-zone"><span></span><span id="entry-zone">北京 · 建筑沙盘</span></p>
+      <h1 id="entry-name">紫禁城</h1><p id="entry-en" lang="en">The Forbidden City</p>
+    </div>
+    <p id="entry-description">以中轴为序，从午门望向御花园。转动整座宫城，观察外朝与内廷的院落、屋脊与城墙。</p>
+    <div class="exhibit-index">
+      <h2>建筑索引</h2>
+      <div id="exhibit-list" role="group" aria-label="选择观察对象"></div>
+    </div>
+    <div class="visit-actions">
+      <button id="walk-mode" disabled><svg aria-hidden="true"><use href="#walk-icon"/></svg><span>进入地面漫游</span><span class="action-arrow" aria-hidden="true">→</span></button>
+      <button id="room-from-gallery" hidden><svg aria-hidden="true"><use href="#door-icon"/></svg>查看殿内实景</button>
+    </div>
+  </aside>
+  <section id="stage" aria-label="三维模型视窗">
+  <canvas id="view" tabindex="0" aria-label="三维宫城"></canvas>
+  <div id="markers" aria-label="可参观的宫殿">
+    <button class="marker" data-id="wumen" hidden><span>午门</span></button>
+    <button class="marker" data-id="garden" hidden><span>御花园</span></button>
+    <button class="marker" data-id="taihe" hidden><span>太和殿</span></button>
+    <button class="marker" data-id="qianqing" hidden><span>乾清宫</span></button>
+  </div>
+  <div class="stage-caption orbit-ui"><svg aria-hidden="true"><use href="#orbit-icon"/></svg><span>360° 环视</span></div>
+  <div class="stage-instruments orbit-ui">
+    <button id="marker-toggle" aria-pressed="true" aria-controls="markers"><svg aria-hidden="true"><use href="#pin-icon"/></svg><span>地标</span></button>
+    <div class="bearing" aria-label="视角朝向"><span class="dial"><i id="compass-needle"></i></span><output id="azimuth">N / 000°</output></div>
+  </div>
+  <button id="orbit-mode" class="return-gallery"><svg aria-hidden="true"><use href="#map-icon"/></svg>回到沙盘</button>
+  <div id="walk-hud" hidden>
+    <div class="compass-readout" aria-label="面向方位">
+      <span aria-hidden="true" class="compass-ticks"></span><strong id="heading"></strong><span aria-hidden="true" class="compass-ticks"></span>
+    </div>
+    <button id="route-open" class="hud-button"><svg aria-hidden="true"><use href="#route-icon"/></svg>游览路线</button>
+    <div class="place-info">
+      <p class="place-zone"><span></span><span id="place-zone"></span></p>
+      <h1 id="place-name"></h1>
+      <p class="place-en" lang="en" id="place-en"></p>
+      <p class="place-clue" id="place-clue"></p>
+      <button id="enter-hall" hidden><svg aria-hidden="true"><use href="#door-icon"/></svg><span></span><kbd>E</kbd></button>
+    </div>
+    <div id="direction-pad" role="group" aria-label="步行控制">
+      <button data-direction="forward" aria-label="向前走"><svg aria-hidden="true"><use href="#arrow-icon"/></svg></button>
+      <button data-direction="left" aria-label="向左平移"><svg aria-hidden="true"><use href="#arrow-icon"/></svg></button>
+      <button data-direction="backward" aria-label="向后走"><svg aria-hidden="true"><use href="#arrow-icon"/></svg></button>
+      <button data-direction="right" aria-label="向右平移"><svg aria-hidden="true"><use href="#arrow-icon"/></svg></button>
+    </div>
+    <div class="operation-hint"><span class="desktop-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <i></i> 拖动环顾 <i></i> <kbd>Shift</kbd> 快走</span><span class="touch-hint">按住箭头行走 · 拖动画面环顾</span></div>
+  </div>
+  <div id="controls" role="group" aria-label="鸟瞰视角控制" hidden>
+    <button id="spin" aria-pressed="false"><svg class="play" aria-hidden="true"><use href="#play-icon"/></svg><svg class="pause" aria-hidden="true"><use href="#pause-icon"/></svg><span data-spin-label>自动环绕</span></button>
+    <span class="tool-rule"></span>
+    <button id="rotate-left" title="向左环绕" aria-label="向左环绕"><svg aria-hidden="true"><use href="#left-icon"/></svg></button>
+    <button id="rotate-right" title="向右环绕" aria-label="向右环绕"><svg aria-hidden="true"><use href="#right-icon"/></svg></button>
+    <span class="tool-rule"></span>
+    <button id="minus" title="缩小" aria-label="缩小">−</button>
+    <button id="plus" title="放大" aria-label="放大">＋</button>
+    <button id="reset" title="恢复全城视角" aria-label="恢复全城视角"><svg aria-hidden="true"><use href="#frame-icon"/></svg></button>
+  </div>
+  <p class="orbit-help orbit-ui"><span>拖动旋转 · 滚轮缩放</span><span>单指旋转 · 双指缩放</span></p>
+  <a id="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地图数据 © OpenStreetMap contributors</a>
+  <p id="status" role="status">正在展开宫城模型…</p>
+  <p id="graphics-notice" hidden>当前浏览器使用简化鸟瞰，可点选宫殿。步行漫游需要 WebGL。</p>
+  <dialog id="route-dialog" aria-labelledby="route-title">
+    <div class="route-head"><div><p>中轴线 · 由南向北</p><h2 id="route-title">游览路线</h2></div>
+    <button class="close-icon" id="route-close" aria-label="关闭游览路线"><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
+    <div class="route-body">
+      <div class="route-plan"><canvas id="route-plan" width="360" height="560" role="img" aria-label="中轴游线示意图，朱红色箭头标出当前位置和朝向"></canvas><span>▲ 当前位置</span></div>
+      <div class="route-stops"><p>选择地点，前往殿前</p><div id="route-list"></div></div>
+    </div>
+  </dialog>
+  </section>
+</main>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="play-icon" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="pin-icon" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="orbit-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.7"/><ellipse cx="12" cy="12" rx="11" ry="3.6" transform="rotate(-24 12 12)"/></symbol>
+    <symbol id="left-icon" viewBox="0 0 24 24"><path d="m8 5-4 4 4 4M4 9h10a5 5 0 0 1 0 10h-2"/></symbol>
+    <symbol id="right-icon" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4m4-4H10a5 5 0 0 0 0 10h2"/></symbol>
+    <symbol id="city-icon" viewBox="0 0 32 26"><path d="m2 19 14-7 14 7-14 6ZM7 16V9l9-6 9 6v7M5 10c4-1 7-3 11-7 4 4 7 6 11 7M12 15v-4h8v4"/></symbol>
+    <symbol id="gate-icon" viewBox="0 0 32 26"><path d="M2 23h28M4 22V12h24v10M2 12c5 0 9-2 14-7 4 5 9 7 14 7M8 11V9m16 2V9M8 19v-3m16 3v-3m-11 6v-5a3 3 0 0 1 6 0v5"/></symbol>
+    <symbol id="hall-icon" viewBox="0 0 32 26"><path d="M2 24h28M5 21h22M8 21v-7m5 7v-7m6 7v-7m6 7v-7M2 14c5 0 9-2 14-6 5 4 9 6 14 6ZM6 9c4-1 7-3 10-6 3 3 6 5 10 6"/></symbol>
+    <symbol id="palace-icon" viewBox="0 0 32 26"><path d="M2 23h28M4 12c5 0 9-3 12-7 3 4 7 7 12 7ZM7 13v8h18v-8m-12 8v-6h6v6M12 5h8"/></symbol>
+    <symbol id="tree-icon" viewBox="0 0 32 26"><path d="M2 23h28M10 22v-7m-6 1c-2-3 0-6 2-7-1-3 2-5 4-6 3 1 6 4 5 7 3 2 3 5 1 7-2 1-4 1-6-1-2 1-4 1-6 0ZM20 13l5-4 5 4m-9 0v8m7-8v8"/></symbol>
+    <symbol id="walk-icon" viewBox="0 0 24 24"><circle cx="14.5" cy="4" r="1.8"/><path d="m7 13 3-4 3-1 3 5 4 1M12 10l-1 5-4 6m4-6 4 2 1 4"/></symbol>
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="m2.5 6 6.2-3 6.4 3 6.4-3v15l-6.4 3-6.4-3-6.2 3Zm6.2-3v15m6.4-12v15"/></symbol>
+    <symbol id="route-icon" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16v-3a3 3 0 0 1 3-3h6a3 3 0 0 0 3-2"/></symbol>
+    <symbol id="door-icon" viewBox="0 0 24 24"><path d="M3 20h18M6 20V5l12-2v17M9 6v14m4-8v1"/></symbol>
+    <symbol id="frame-icon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="arrow-icon" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </defs>
+</svg>
+<script>
+setTimeout(function () {
+  if (document.body.dataset.ready) return;
+  var status = document.getElementById('status');
+  status.textContent = '视图仍在加载。';
+  var retry = document.createElement('button');
+  retry.textContent = '重新加载';
+  retry.onclick = function () { location.reload(); };
+  status.appendChild(retry);
+}, 10000);
+</script>
+</body>
+</html>

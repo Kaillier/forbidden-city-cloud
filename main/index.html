@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ea">
+  <meta name="description" content="沿紫禁城中轴线，走进太和殿与乾清宫，探索宝座、藻井和匾额。">
+  <title>宫城漫游 · 紫禁城数字导览</title>
+  <link rel="icon" href="assets/seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="explore.css">
+  <script defer src="palace-data.js"></script>
+  <script defer src="explore.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到游览内容</a>
+  <header class="masthead">
+    <a class="brand" href="#overview" aria-label="宫城漫游首页">
+      <img src="assets/seal.svg" width="42" height="46" alt="">
+      <span class="brand-type"><strong>宫城漫游</strong><small>THE PALACE ATLAS</small></span>
+    </a>
+    <nav class="navigation" aria-label="主导航">
+      <a href="#overview" data-nav="overview" aria-current="page">宫城总览</a>
+      <a href="#palaces" data-nav="palaces">宫殿导览</a>
+      <a href="atlas3d/index.html">三维展厅</a>
+      <a href="#collection" data-nav="collection">文物图录</a>
+    </nav>
+    <div class="mast-tools">
+      <button class="sound-toggle" id="sound-toggle" aria-label="开启环境音" aria-pressed="false">
+        <span data-icon="volume-off"></span><span class="sound-label">环境音</span>
+      </button>
+      <button class="about-icon" id="about-open" aria-label="关于本导览" title="关于本导览"><span data-icon="info"></span></button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="overview-view">
+      <section class="hero" id="overview" aria-labelledby="hero-title">
+        <div class="map-surround" aria-label="可点选宫殿的紫禁城绘图">
+          <div class="map-sheet">
+            <img class="map-painting" src="assets/palace-atlas.webp" alt="朱墙金瓦的紫禁城沿中轴排开，以绘本鸟瞰视角呈现" fetchpriority="high">
+            <button class="map-pin pin-taihe" data-palace="taihe"><span class="pin-word">太和殿</span><i></i></button>
+            <button class="map-pin pin-qianqing" data-palace="qianqing"><span class="pin-word">乾清宫</span><i></i></button>
+          </div>
+        </div>
+        <div class="hero-inner">
+          <div class="hero-intro">
+            <h1 id="hero-title"><span>漫游</span><span>紫禁城</span></h1>
+            <p class="hero-english" lang="en">A Walk Through the Forbidden City</p>
+            <p class="hero-summary">循北京故宫中轴线，走进明清宫殿，<br>近看宝座、藻井与匾额。</p>
+            <a class="primary" id="walk-open" href="atlas3d/index.html?mode=walk"><span data-icon="compass"></span>步行漫游</a>
+          </div>
+        </div>
+        <span class="map-north" aria-hidden="true">
+          <small>北</small>
+          <svg width="38" height="41" viewBox="0 0 38 41" fill="none"><path d="M19 3 26 28 19 24 12 28Z" fill="#ad4c3a"/><path d="M19 3v21l-7 4Z" fill="#e5d4b1"/><path d="m19 38-4-11 4-2 4 2Z" fill="#465747"/><circle cx="19" cy="23" r="13" stroke="#62674d" stroke-width=".7" stroke-dasharray="1.2 3"/></svg>
+        </span>
+        <div class="map-tools">
+          <span class="map-hint"><span class="mini-pin"></span>点选图中宫殿</span>
+          <a id="atlas-open" href="atlas3d/index.html"><span data-icon="box"></span>三维鸟瞰</a>
+        </div>
+      </section>
+      <section class="palace-section section-wrap" id="palaces" aria-labelledby="palaces-title">
+        <div class="section-heading"><div class="heading-pair"><span class="heading-glyph" aria-hidden="true" data-icon="gate"></span><h2 id="palaces-title">探访宫殿</h2></div></div>
+        <div id="palace-cards" class="palace-grid"></div>
+      </section>
+      <section class="looking-section section-wrap" aria-labelledby="looking-title">
+        <div class="looking-photo"><img src="assets/photos/taihe-throne.webp" loading="lazy" alt="太和殿宝座及两侧陈设的实拍细节"></div>
+        <div class="looking-text"><h2 id="looking-title">寻找御座旁的香炉</h2><p>太和殿的对称，一直延伸到宝座两旁的陈设。走进殿内，找一找高几上那对蓝色珐琅香炉。</p><button id="find-censer">进入太和殿实景 <span data-icon="door"></span></button></div>
+      </section>
+    </div>
+    <section class="collection section-wrap" id="collection" aria-labelledby="collection-title" hidden>
+      <div class="place-kicker"><span class="kicker-stroke"></span>宫廷陈设</div>
+      <h1 id="collection-title">文物图录</h1>
+      <div class="collection-intro"><p>沿着两座宫殿的实景，辨认藏在建筑里的细节。</p><span id="discovery-count"></span></div>
+      <div class="filter-bar" aria-label="按宫殿筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="taihe" aria-pressed="false">太和殿</button><button data-filter="qianqing" aria-pressed="false">乾清宫</button></div>
+      <div class="relic-grid" id="relic-grid"></div>
+    </section>
+  </main>
+  <footer><span>宫城漫游 <i>·</i> 文化遗产课程展示</span><button id="credits-open">资料与鸣谢</button></footer>
+  <dialog class="content-dialog" id="content-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><button class="dialog-close" aria-label="关闭"><span data-icon="x"></span></button></dialog>
+  <noscript><p class="section-wrap">请启用 JavaScript 来点选宫殿和打开实景导览。</p></noscript>
+</body>
+</html>
